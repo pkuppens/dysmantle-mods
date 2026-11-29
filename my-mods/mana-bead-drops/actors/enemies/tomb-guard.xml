@@ -24,9 +24,9 @@
 		<node id="aggro_radius" value="360" />
 		<node id="friend_avoidance_radius" value="30" />
 		<node id="initial_scale" value="1" />
-		<node id="damage" value="1" />
+		<node id="damage" value="0" />
 		<node id="range" value="0" />
-		<node id="max_hit_points" value="350" />
+		<node id="max_hit_points" value="263" />
 		<node id="friend_group" value="ENEMIES" />
 		<node id="color" r="1" g="1" b="1" a="1" />
 	</array>

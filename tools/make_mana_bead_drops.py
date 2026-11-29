@@ -9,9 +9,9 @@ MANA_BEAD entries so that MANA_BEAD gets roughly the chosen chance per kill.
 
 (An earlier version used a script OnDeath hook. It never produced a bead in game, so it was dropped.)
 
-Level Up Faster already overrides these same enemy files and a mod replaces a file as a whole, so this
-mod starts from Level Up Faster's version of a file when it exists. Result: this mod carries the weak-monster
-stats too and must load AFTER level-up-faster (load_priority 1). Re-run both generators together.
+Weak Monsters already overrides these same enemy files and a mod replaces a file as a whole, so this
+mod starts from the Weak Monsters version of a file when it exists. Result: this mod carries the weak-monster
+stats too and must load AFTER weak-monsters (load_priority 1). Re-run both generators together.
 """
 
 import re
@@ -40,7 +40,7 @@ def build() -> list[str]:
         name = src.stem
         if any(s in name for s in SKIP):
             continue
-        base = MODS / "level-up-faster" / "actors" / "enemies" / src.name
+        base = MODS / "weak-monsters" / "actors" / "enemies" / src.name
         path = base if base.exists() else src
         with open(path, encoding="utf-8", newline="") as f:
             text = f.read()

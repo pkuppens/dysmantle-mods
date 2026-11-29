@@ -9,7 +9,7 @@ assignees: ""
 <!--
 HOW TO USE (humans and agents)
 - Fill every [placeholder]. Replace it, or write "pending: [what is needed]" if unknown.
-- Tick the decision boxes. Unticked = "no". Edit the title tag ([private|public]) to match.
+- Tick the attribute boxes (they describe the mod, they are not choices to debate). Unticked = "no". Edit the title tag ([private|public]) to match.
 - Comments like this one are invisible in the rendered issue.
 - Branch: feature/ISSUE-NNN-[mod-name]-[short]. Commits: "#NNN: type: description".
 -->
@@ -26,8 +26,8 @@ HOW TO USE (humans and agents)
 - [ ] **Publish a private mod to the Workshop**, or **unpublish**
 - [ ] **Retire / delete** this mod (superseded by: [mod-name])
 
-## Decisions
-<!-- Each box triggers extra steps in "Workflow steps" below. -->
+## Mod attributes
+<!-- Facts about this mod, not open questions: a ticked attribute adds steps in "Workflow steps" below. A genuinely open question belongs under "Notes for agents" or a comment. -->
 - [ ] **Version bump** from [current] to [x.y.z]. Semantic versioning, `mod_version` in `mod-info.xml`:
   - `z`: fix/patch, no behaviour change beyond the fix
   - `y`: minor internal change (tuning values, small additions that keep saves and dependants working)
@@ -82,12 +82,12 @@ HOW TO USE (humans and agents)
 - [ ] If it was a Workshop item: unpublish/delete it there and remove the ID from the README
 
 **Only if preview icon:**
-- [ ] [Describe or attach the image]
+- [ ] Image per the requirements in the "Create new mod" template (JPEG, 400x400 px, one pictogram, original); commit it in the PR and link the commit permalink here: [describe the picture]
 
 ## Install and test
 <!-- Back up saves first. -->
 1. Close the game. `powershell -ExecutionPolicy Bypass -File scripts\backup-saves.ps1`
-2. `powershell -ExecutionPolicy Bypass -File scripts\deploy-mods.ps1` (it only adds and overwrites; if files were removed, delete the deployed mod folder first)
+2. `powershell -ExecutionPolicy Bypass -File scripts\deploy-mods.ps1` (it replaces each deployed mod folder as a whole, so removed files disappear too)
 3. Launch with `--features MODS`; Mods > make sure the mod is enabled > **Apply Mods** (restart if needed)
 4. Check `%APPDATA%\10tons\DYSMANTLE\active-mods.xml` lists the mod with `enabled="true"`
 5. Test the exact scenario from "Evidence", then again with the normal mod set enabled
