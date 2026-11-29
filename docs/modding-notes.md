@@ -14,6 +14,8 @@ Verified = read in the unpacked game data or seen in vanilla code. Untested = no
 
 ## File ownership (which mod overrides what)
 
+Canonical version with load order and third-party policy: `docs/mod-design.md`. The table below is the short form.
+
 | Path | Owner |
 |------|-------|
 | `dysmantle/game-settings.nut` | level-up-faster (XP curve only). Also the only per-stage-entry script hook found, see below. Monster HP is no longer done here (see weak-monsters), so the file has one owner |

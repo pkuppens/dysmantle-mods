@@ -32,7 +32,7 @@ def mod_info(title: str, description: str, tags: str) -> str:
 		<node id="required_mod_api_version" value="1" />
 		<node id="mod_version" value="0.1.0" />
 		<node id="title" value="{title}" />
-		<node id="author" value="Me" />
+		<node id="author" value="pkuppens" />
 		<node id="description" value="{description}" />
 		<node id="tags" value="{tags}" />
 		<node id="load_priority" value="0" />
