@@ -20,7 +20,9 @@ from modlib import MODS, SRC, write_mod_file
 
 MOD = "mana-bead-drops"
 CHANCE = 0.20  # per kill of an ordinary monster
-CHANCE_MANA_INFUSED = 0.50  # per kill of a mana-infused monster (file name contains "mana")
+CHANCE_MANA_INFUSED = (
+    0.50  # per kill of a mana-infused monster (file name contains "mana")
+)
 SLOTS = 20  # list size used for weighting; chance = beads / SLOTS (rounded)
 
 DROPS_RE = re.compile(r'(<node id="drops_random_material_id"[^>]*?value=")([^"]*)(")')
@@ -59,7 +61,11 @@ def build() -> list[str]:
         if not m or "TOMB_ORB" in m.group(2) or "MANA_BEAD" in m.group(2):
             continue
         chance = CHANCE_MANA_INFUSED if "mana" in name else CHANCE
-        text = DROPS_RE.sub(lambda x: x.group(1) + weighted(x.group(2), chance) + x.group(3), text, count=1)
+        text = DROPS_RE.sub(
+            lambda x: x.group(1) + weighted(x.group(2), chance) + x.group(3),
+            text,
+            count=1,
+        )
         write_mod_file(MOD, f"actors/enemies/{src.name}", text)
         done.append(name)
     return done
@@ -67,5 +73,7 @@ def build() -> list[str]:
 
 if __name__ == "__main__":
     done = build()
-    print(f"{MOD}: {len(done)} enemies patched (chance {CHANCE:.0%}, mana-infused {CHANCE_MANA_INFUSED:.0%})")
+    print(
+        f"{MOD}: {len(done)} enemies patched (chance {CHANCE:.0%}, mana-infused {CHANCE_MANA_INFUSED:.0%})"
+    )
     print(", ".join(done))

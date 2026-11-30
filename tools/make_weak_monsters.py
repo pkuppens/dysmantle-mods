@@ -49,8 +49,12 @@ def scale(vanilla: int, factor: float) -> int:
 def check_vanilla_settings() -> None:
     """Qualify the premise 'HP via max_hit_points == HP via the multiplier': vanilla multiplier must be 1.0."""
     settings = read_game_file("dysmantle/game-settings.nut")
-    m = re.search(r"function GetMonsterHitPointsMultiplier\(\)\s*\{\s*return ([0-9.]+);", settings)
-    assert m and float(m.group(1)) == 1.0, "vanilla GetMonsterHitPointsMultiplier() is no longer 1.0; re-think the HP approach"
+    m = re.search(
+        r"function GetMonsterHitPointsMultiplier\(\)\s*\{\s*return ([0-9.]+);", settings
+    )
+    assert m and float(m.group(1)) == 1.0, (
+        "vanilla GetMonsterHitPointsMultiplier() is no longer 1.0; re-think the HP approach"
+    )
 
 
 def patch_enemy(text: str, name: str, rows: list[list]) -> str:
@@ -63,7 +67,9 @@ def patch_enemy(text: str, name: str, rows: list[list]) -> str:
         pattern = re.compile(rf'(<node id="{attr}" value=")([0-9]+)(")')
         found = pattern.findall(text)
         # Qualify: exactly one occurrence, so we cannot scale a second (e.g. per-phase) value by accident.
-        assert len(found) == 1, f"{name}: expected exactly 1 '{attr}' node, found {len(found)}"
+        assert len(found) == 1, (
+            f"{name}: expected exactly 1 '{attr}' node, found {len(found)}"
+        )
         vanilla = int(found[0][1])
         modded = scale(vanilla, factor)
         rows.append([f"{ENEMIES}/{name}", attr, vanilla, factor, modded])
@@ -82,7 +88,10 @@ def build() -> int:
     for src in sorted((SRC / ENEMIES).glob("*.xml")):
         rel = f"{ENEMIES}/{src.name}"
         text = read_game_file(rel)  # vanilla, line endings preserved
-        if 'id="damage" value=' not in text and 'id="max_hit_points" value=' not in text:
+        if (
+            'id="damage" value=' not in text
+            and 'id="max_hit_points" value=' not in text
+        ):
             continue  # not a monster stat file; leave vanilla alone
         write_mod_file(MOD, rel, patch_enemy(text, src.name, rows))
         sources.append(rel)
@@ -98,4 +107,6 @@ def build() -> int:
 if __name__ == "__main__":
     if "--check" in sys.argv:
         sys.exit(run_check(MOD))
-    print(f"{MOD}: {build()} enemy files written (damage x{DAMAGE_FACTOR}, HP x{HP_FACTOR}); report: {REPORT.relative_to(ROOT)}")
+    print(
+        f"{MOD}: {build()} enemy files written (damage x{DAMAGE_FACTOR}, HP x{HP_FACTOR}); report: {REPORT.relative_to(ROOT)}"
+    )

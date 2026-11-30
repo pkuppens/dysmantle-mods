@@ -36,7 +36,9 @@ def patch_once(text: str, old: str, new: str, what: str) -> str:
     Fails loudly after a game update (pattern gone) or when text is already patched; `what` names the change in the error.
     """
     count = text.count(old)
-    assert count == 1, f"{what}: expected exactly 1 match, found {count}. The game was probably updated; re-check the pattern."
+    assert count == 1, (
+        f"{what}: expected exactly 1 match, found {count}. The game was probably updated; re-check the pattern."
+    )
     return text.replace(old, new)
 
 
@@ -66,7 +68,9 @@ def write_manifest(mod: str, rels: list[str]) -> Path:
 
 def check_manifest(mod: str) -> list[str]:
     """Return one line per vanilla source file that changed or vanished since the mod was generated."""
-    recorded = json.loads((MANIFESTS / f"{mod}.sources.json").read_text(encoding="utf-8"))
+    recorded = json.loads(
+        (MANIFESTS / f"{mod}.sources.json").read_text(encoding="utf-8")
+    )
     problems = []
     for rel, digest in recorded.items():
         if not (SRC / rel).exists():
@@ -81,5 +85,7 @@ def run_check(mod: str) -> int:
     problems = check_manifest(mod)
     for p in problems:
         print(p)
-    print(f"{mod}: {'STALE, re-unpack the game and re-run the generator' if problems else 'sources unchanged since generation'}")
+    print(
+        f"{mod}: {'STALE, re-unpack the game and re-run the generator' if problems else 'sources unchanged since generation'}"
+    )
     return 1 if problems else 0

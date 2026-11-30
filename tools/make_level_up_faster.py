@@ -20,7 +20,14 @@ import csv
 import math
 import sys
 
-from modlib import ROOT, patch_once, read_game_file, run_check, write_manifest, write_mod_file
+from modlib import (
+    ROOT,
+    patch_once,
+    read_game_file,
+    run_check,
+    write_manifest,
+    write_mod_file,
+)
 
 MOD = "level-up-faster"
 SETTINGS = "dysmantle/game-settings.nut"
@@ -29,7 +36,9 @@ SETTINGS = "dysmantle/game-settings.nut"
 XP_FACTOR = 0.45  # XP needed per level, relative to vanilla
 # ----------------------------------------------------------------------------------------------
 
-MAX_TABLE_LEVEL = 100  # table range only; the game's own level cap was not found in the scripts
+MAX_TABLE_LEVEL = (
+    100  # table range only; the game's own level cap was not found in the scripts
+)
 
 REPORT = ROOT / "docs" / "generated" / "level-up-faster-xp-table.csv"
 VANILLA_LINE = "local points = (1000+20*level)*level*level;"
@@ -57,7 +66,15 @@ def build() -> None:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     with open(REPORT, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["level", "vanilla_total_xp", "modded_total_xp", "vanilla_step_xp", "modded_step_xp"])
+        w.writerow(
+            [
+                "level",
+                "vanilla_total_xp",
+                "modded_total_xp",
+                "vanilla_step_xp",
+                "modded_step_xp",
+            ]
+        )
         for level in range(2, MAX_TABLE_LEVEL + 1):  # level 1 always needs 0 (engine)
             w.writerow(
                 [
@@ -74,4 +91,6 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         sys.exit(run_check(MOD))
     build()
-    print(f"{MOD}: {SETTINGS} written (XP x{XP_FACTOR}); table: {REPORT.relative_to(ROOT)}")
+    print(
+        f"{MOD}: {SETTINGS} written (XP x{XP_FACTOR}); table: {REPORT.relative_to(ROOT)}"
+    )
