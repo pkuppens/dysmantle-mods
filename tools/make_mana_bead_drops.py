@@ -28,6 +28,11 @@ SKIP = ("boss", "turret")
 
 
 def weighted(original: str, chance: float) -> str:
+    """Return the drop list `original` ("IRON,IRON,STEEL") padded so MANA_BEAD is picked with ~`chance`.
+
+    The engine picks one entry uniformly, so repeating ids is the weighting. Aims for SLOTS entries:
+    round(chance * SLOTS) beads, and the original items repeated to fill the rest in their old proportions.
+    """
     items = [i.strip() for i in original.split(",") if i.strip()]
     beads = max(1, round(chance * SLOTS))
     reps = max(1, round((SLOTS - beads) / len(items)))
@@ -35,6 +40,12 @@ def weighted(original: str, chance: float) -> str:
 
 
 def build() -> list[str]:
+    """Write a patched copy of every ordinary enemy file with MANA_BEAD added to its random drops.
+
+    Starts from the weak-monsters version of a file when it exists (so its stats are kept), else from vanilla.
+    Skips bosses, turrets, and files without a drop list or already carrying TOMB_ORB/MANA_BEAD.
+    Returns the names of the enemies written.
+    """
     done = []
     for src in sorted((SRC / "actors" / "enemies").glob("*.xml")):
         name = src.stem

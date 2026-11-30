@@ -54,6 +54,11 @@ def check_vanilla_settings() -> None:
 
 
 def patch_enemy(text: str, name: str, rows: list[list]) -> str:
+    """Scale the `damage` and `max_hit_points` nodes of one enemy XML (`text`, from file `name`).
+
+    Appends one [file, attribute, vanilla, factor, modded] row per change to `rows` (the CSV report).
+    Returns the patched text.
+    """
     for attr, factor in ATTRS.items():
         pattern = re.compile(rf'(<node id="{attr}" value=")([0-9]+)(")')
         found = pattern.findall(text)
@@ -67,6 +72,10 @@ def patch_enemy(text: str, name: str, rows: list[list]) -> str:
 
 
 def build() -> int:
+    """Write a scaled copy of every enemy file that has damage/HP, plus the CSV report and the source manifest.
+
+    Returns the number of enemy files written.
+    """
     check_vanilla_settings()
     rows: list[list] = []
     sources = ["dysmantle/game-settings.nut"]

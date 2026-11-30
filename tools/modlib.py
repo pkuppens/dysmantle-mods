@@ -13,12 +13,14 @@ MODS = ROOT / "my-mods"
 
 
 def read_game_file(rel: str) -> str:
+    """Return the text of a vanilla game file (path relative to unpacked/data-windows), line endings untouched."""
     # newline="" keeps the original line endings (the game files mix CRLF and LF).
     with open(SRC / rel, encoding="utf-8", newline="") as f:
         return f.read()
 
 
 def write_mod_file(mod: str, rel: str, text: str) -> Path:
+    """Write `text` to my-mods/<mod>/<rel>, creating folders, without translating line endings. Returns the path."""
     dest = MODS / mod / rel
     dest.parent.mkdir(parents=True, exist_ok=True)
     with open(dest, "w", encoding="utf-8", newline="") as f:
@@ -27,6 +29,10 @@ def write_mod_file(mod: str, rel: str, text: str) -> Path:
 
 
 def patch_once(text: str, old: str, new: str, what: str) -> str:
+    """Replace `old` by `new` in `text`, asserting `old` occurs exactly once.
+
+    Fails loudly after a game update (pattern gone) or when text is already patched; `what` names the change in the error.
+    """
     count = text.count(old)
     assert count == 1, f"{what}: expected exactly 1 match, found {count}. The game was probably updated; re-check the pattern."
     return text.replace(old, new)
@@ -46,10 +52,12 @@ MANIFESTS = ROOT / "tools" / "manifests"
 
 
 def sha256_of(rel: str) -> str:
+    """Hex sha256 of a vanilla game file (path relative to unpacked/data-windows)."""
     return hashlib.sha256((SRC / rel).read_bytes()).hexdigest()
 
 
 def write_manifest(mod: str, rels: list[str]) -> Path:
+    """Record the sha256 of each vanilla source file `rels` in tools/manifests/<mod>.sources.json, for `--check`."""
     MANIFESTS.mkdir(parents=True, exist_ok=True)
     dest = MANIFESTS / f"{mod}.sources.json"
     data = {rel: sha256_of(rel) for rel in sorted(rels)}

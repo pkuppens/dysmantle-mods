@@ -29,18 +29,25 @@ SETTINGS = "dysmantle/game-settings.nut"
 XP_FACTOR = 0.45  # XP needed per level, relative to vanilla
 # ----------------------------------------------------------------------------------------------
 
+MAX_TABLE_LEVEL = 100  # table range only; the game's own level cap was not found in the scripts
+
 REPORT = ROOT / "docs" / "generated" / "level-up-faster-xp-table.csv"
 VANILLA_LINE = "local points = (1000+20*level)*level*level;"
 MODDED_LINE = f"local points = ((1000+20*level)*level*level) * {XP_FACTOR}; // level-up-faster: {XP_FACTOR:.0%} of vanilla XP"
 
 
 def xp_required(level: int, factor: float) -> int:
-    """Same arithmetic as the game script: points = curve * factor; points = 100 * floor(points / 100)."""
+    """Total (cumulative) XP needed to reach `level`, as GetExperiencePointsRequiredForLevel returns it.
+
+    Same arithmetic as the game script: points = curve * factor, then rounded down to a multiple of 100.
+    This is the total from level 1, NOT the cost of the single step from level-1 to level.
+    """
     points = (1000 + 20 * level) * level * level * factor
     return 100 * math.floor(points / 100)
 
 
 def build() -> None:
+    """Write the patched game-settings.nut (one line changed from vanilla), its manifest and the XP table CSV."""
     text = read_game_file(SETTINGS)  # vanilla, never my-mods/
     # patch_once fails when the vanilla line is not found exactly once, e.g. after a game update or when
     # this file was already patched: that is the 'we really start from vanilla' check.
@@ -50,9 +57,17 @@ def build() -> None:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     with open(REPORT, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["level", "vanilla_xp", "modded_xp"])
-        for level in range(2, 51):  # level 1 always needs 0 (engine)
-            w.writerow([level, xp_required(level, 1.0), xp_required(level, XP_FACTOR)])
+        w.writerow(["level", "vanilla_total_xp", "modded_total_xp", "vanilla_step_xp", "modded_step_xp"])
+        for level in range(2, MAX_TABLE_LEVEL + 1):  # level 1 always needs 0 (engine)
+            w.writerow(
+                [
+                    level,
+                    xp_required(level, 1.0),
+                    xp_required(level, XP_FACTOR),
+                    xp_required(level, 1.0) - xp_required(level - 1, 1.0),
+                    xp_required(level, XP_FACTOR) - xp_required(level - 1, XP_FACTOR),
+                ]
+            )
 
 
 if __name__ == "__main__":
