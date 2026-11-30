@@ -7,14 +7,19 @@ Verified = read in the unpacked game data or seen in vanilla code. Untested = no
 - **`nx-pak-tool.exe` extracts next to the pak, not into the current directory.** Running it on the Steam pak creates `<Steam>\DYSMANTLE\data-windows\` inside the game folder. A loose folder there could shadow the pak. Copy the pak into `unpacked\` first and extract there, or move the result out (done once; the Steam folder is clean again). Extraction takes about 45 s.
 - A mod replaces a file **as a whole**. Two mods that override the same path do not merge: the later one silently wins. Always check `my-mods/*/` for overlapping paths before adding a mod (see "File ownership" below).
 - `python -I` ignores the script directory, so `tools/*.py` cannot import `modlib` with it. Run them as `python tools/make_x.py` (or `uv run python tools/make_x.py`).
+- **Stale generated mods after a game update.** A mod carries a full copy of every file it overrides, so a game update does not reach it, and re-deploying does not help (deploy only copies the mod). Procedure: re-unpack the game, run `python tools/make_<mod>.py --check` (compares sha256 of the vanilla files with `tools/manifests/<mod>.sources.json`; exit 1 = stale), re-run the generator, then `scripts/deploy-mods.ps1`. The asserts in the generators additionally fail loudly when a pattern vanished.
+- `deploy-mods.ps1` used to only add and overwrite: files deleted from a mod in the repo stayed in `Documents\DYSMANTLE Mods\<mod>` and kept overriding the game. It now replaces each mod folder.
+- The old generator wrote files with `Path.write_text`, which converted LF to CRLF on Windows (whole-file diffs against vanilla), and `max(1, ...)` turned damage 0 (harmless actors such as `tomb-guard`, `mortarpod`, `gantry-boss`) into 1. `modlib.write_mod_file` keeps line endings and the new generator keeps 0 at 0.
 - Grepping the whole `unpacked/` tree for binary strings is slow (1.5 GB). Restrict with `--include` or search `.nut`/`.xml` only.
 
 ## File ownership (which mod overrides what)
 
+Canonical version with load order and third-party policy: `docs/mod-design.md`. The table below is the short form.
+
 | Path | Owner |
 |------|-------|
-| `dysmantle/game-settings.nut` | level-up-faster (XP curve, monster HP). Also the only per-stage-entry script hook found, see below |
-| `actors/enemies/*.xml` | level-up-faster (monster damage). mana-bead-drops overrides 18 of these too, built on top of the level-up-faster versions, so it loads after it (priority 1) |
+| `dysmantle/game-settings.nut` | level-up-faster (XP curve only). Also the only per-stage-entry script hook found, see below. Monster HP is no longer done here (see weak-monsters), so the file has one owner |
+| `actors/enemies/*.xml` | weak-monsters (`damage` x0.45, `max_hit_points` x0.75, 112 files). mana-bead-drops overrides 18 of these too, built on top of the weak-monsters versions, so it loads after it (priority 1) |
 | `actors/objects/campfire.xml`, `dysmantle/recipes.xml` | campfire-fast-travel (recipes.xml also holds the Storage Box Upgrade cost change: 20 mana beads -> 20 scrap metal) |
 
 

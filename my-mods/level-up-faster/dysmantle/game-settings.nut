@@ -322,7 +322,7 @@ function OnSetupNewGame(game_id, so_player)
 // Returns the experience points required to reach given level. Level 1 requirement is always 0.
 function GetExperiencePointsRequiredForLevel(level)
 {
-	local points = ((1000+20*level)*level*level) * 0.4; // 40% XP needed
+	local points = ((1000+20*level)*level*level) * 0.45; // level-up-faster: 45% of vanilla XP
 	points = 100 * floor(points/100);
 	//NX_Print("Level " + level + " XP = " + points);
 	return points;
@@ -332,7 +332,7 @@ function GetExperiencePointsRequiredForLevel(level)
 // Polled each time player enters a stage, so this can query game values and react accordingly.
 function GetMonsterHitPointsMultiplier()
 {
-	return 0.7;
+	return 1.0;
 }
 
 ///

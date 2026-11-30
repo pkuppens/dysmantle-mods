@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<root>
+
+	<array id="INFO">
+		<node id="required_program_id" value="DYSMANTLE" />
+		<node id="required_mod_api_version" value="1" />
+		<node id="mod_version" value="0.2.0" />
+		<node id="title" value="Weak Monsters" />
+		<node id="author" value="pkuppens" />
+		<node id="description" value="Monsters are easier to beat: they deal 45% of their normal damage and have 75% of their normal hit points. Bosses included. Does not change levelling." />
+		<node id="tags" value="CHEAT,MONSTERS" />
+		<node id="load_priority" value="0" />
+	</array>
+
+</root>

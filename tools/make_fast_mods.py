@@ -20,7 +20,9 @@ def fmt(value: float) -> str:
 
 def scale_attr(text: str, attr: str, factor: float) -> tuple[str, int]:
     pattern = re.compile(rf'({attr}\s*=\s*")([0-9.]+)(")')
-    return pattern.subn(lambda m: m.group(1) + fmt(float(m.group(2)) * factor) + m.group(3), text)
+    return pattern.subn(
+        lambda m: m.group(1) + fmt(float(m.group(2)) * factor) + m.group(3), text
+    )
 
 
 def mod_info(title: str, description: str, tags: str) -> str:
@@ -32,7 +34,7 @@ def mod_info(title: str, description: str, tags: str) -> str:
 		<node id="required_mod_api_version" value="1" />
 		<node id="mod_version" value="0.1.0" />
 		<node id="title" value="{title}" />
-		<node id="author" value="Me" />
+		<node id="author" value="pkuppens" />
 		<node id="description" value="{description}" />
 		<node id="tags" value="{tags}" />
 		<node id="load_priority" value="0" />
@@ -55,18 +57,34 @@ def main() -> None:
     mat = (SRC / "material-types.xml").read_bytes().decode("utf-8")
     mat, n = scale_attr(mat, "refine_duration_in_seconds", CRAFT_FACTOR)
     write_mod(
-        "faster-crafting", "dysmantle/material-types.xml", mat,
-        mod_info("Faster Crafting", "Sawmill, smelter and other refiners work 10x faster (fuel use drops with it).", "CRAFTING,CHEAT"),
+        "faster-crafting",
+        "dysmantle/material-types.xml",
+        mat,
+        mod_info(
+            "Faster Crafting",
+            "Sawmill, smelter and other refiners work 10x faster (fuel use drops with it).",
+            "CRAFTING,CHEAT",
+        ),
     )
     print(f"faster-crafting: {n} refine durations scaled")
 
     # grow_time_minutes is world time (20x real time). Real minutes N -> N/20 real minutes == N world minutes,
     # so keep the original number as an integer and switch attribute. The game rejected decimals.
     seeds = (SRC / "seeds.xml").read_bytes().decode("utf-8")
-    seeds, m = re.subn(r'grow_time_minutes_real_time(\s*=\s*")(\d+)"', lambda g: "grow_time_minutes" + g.group(1) + g.group(2) + '"', seeds)
+    seeds, m = re.subn(
+        r'grow_time_minutes_real_time(\s*=\s*")(\d+)"',
+        lambda g: "grow_time_minutes" + g.group(1) + g.group(2) + '"',
+        seeds,
+    )
     write_mod(
-        "faster-farming", "dysmantle/seeds.xml", seeds,
-        mod_info("Faster Farming", "Crops grow 20x faster (70 min becomes 3.5 min).", "FARMING,CHEAT"),
+        "faster-farming",
+        "dysmantle/seeds.xml",
+        seeds,
+        mod_info(
+            "Faster Farming",
+            "Crops grow 20x faster (70 min becomes 3.5 min).",
+            "FARMING,CHEAT",
+        ),
     )
     print(f"faster-farming: {m} grow times converted")
 

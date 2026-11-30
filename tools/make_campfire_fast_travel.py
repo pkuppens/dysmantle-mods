@@ -29,14 +29,18 @@ REST_HEAD = 'interaction_1_script_to_run_on_interaction="function OnInteraction(
 
 def make_campfire() -> None:
     text = read_game_file("actors/objects/campfire.xml")
-    text = patch_once(text, REST_HEAD, REST_HEAD + FLAG_LINES, "campfire rest interaction")
+    text = patch_once(
+        text, REST_HEAD, REST_HEAD + FLAG_LINES, "campfire rest interaction"
+    )
     write_mod_file(MOD, "actors/objects/campfire.xml", text)
 
 
 def make_recipes() -> None:
     text = read_game_file("dysmantle/recipes.xml")
     for recipe_id in ("TRANSMITTER_CAMP_FAST_TRAVEL", "CAMP_UPGRADE_FAST_TRAVEL"):
-        pattern = re.compile(r'(<node id="' + recipe_id + r'"[^>]*?)\s+requires_iap="DLC1"')
+        pattern = re.compile(
+            r'(<node id="' + recipe_id + r'"[^>]*?)\s+requires_iap="DLC1"'
+        )
         text, n = pattern.subn(r"\1", text)
         assert n == 1, f"{recipe_id}: requires_iap not found exactly once"
     # Storage Box Upgrade (take materials out of the camp box) is stuck behind 20 mana beads. Use common scrap instead.
