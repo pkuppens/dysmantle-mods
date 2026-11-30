@@ -5,6 +5,8 @@ and patches it. patch_once() fails loudly when the game text changed after an up
 instead of silently producing a mod that does nothing.
 """
 
+import hashlib
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,9 +46,6 @@ def patch_once(text: str, old: str, new: str, what: str) -> str:
 # The fix is: re-unpack the game, re-run the generator, deploy again. To notice WHEN that is needed, every
 # generator records the sha256 of each vanilla file it read in tools/manifests/<mod>.sources.json
 # and `python tools/make_<mod>.py --check` compares the current unpacked files with that record.
-
-import hashlib
-import json
 
 MANIFESTS = ROOT / "tools" / "manifests"
 
